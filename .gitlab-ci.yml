@@ -2,7 +2,7 @@ stages:
     - deploy
 
 variables:
-        INSTANCE_IP: "15.237.180.113"
+        INSTANCE_IP: "35.181.7.189"
 
 deploy-job:
     stage: deploy
