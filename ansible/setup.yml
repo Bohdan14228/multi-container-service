@@ -1,0 +1,8 @@
+---
+- name: Setup NodeJS App
+  hosts: all
+  become: yes
+  roles:
+    - { role: docker_install, tags: ['docker_install'] }
+    - { role: docker_compose, tags: ['docker_compose'] }
+    - { role: nginx, tags: ['nginx'] }

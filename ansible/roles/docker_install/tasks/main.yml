@@ -1,0 +1,28 @@
+---
+- name: Check if Docker is already installed
+  ansible.builtin.command: docker --version
+  register: docker_check
+  ignore_errors: yes # Игнорируем ошибку, если команда 'docker' не найдена
+  changed_when: false # Эта задача ничего не меняет
+
+- name: Download .sh
+  ansible.builtin.get_url:
+    url: https://get.docker.com
+    dest: "/tmp/get-docker.sh"
+    mode: '0755' 
+  when: docker_check.failed
+
+- name: Run .sh
+  ansible.builtin.shell: "sh /tmp/get-docker.sh"
+  become: yes
+  when: docker_check.failed
+
+- name: Add 'ubuntu' user to the 'docker' group
+  ansible.builtin.user:
+    name: ubuntu
+    groups: docker
+    append: yes
+  become: yes
+
+- name: Force Ansible to reset connection to pick up new group membership
+  ansible.builtin.meta: reset_connection

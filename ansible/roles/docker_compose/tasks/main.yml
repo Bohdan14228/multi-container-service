@@ -1,0 +1,21 @@
+---
+- name: Ensure deployment directory exists
+  ansible.builtin.file:
+    path: /home/{{host_user}}/app # <--- Убедитесь, что здесь указан правильный пользователь (ubuntu)
+    state: directory
+    owner: "{{host_user}}"
+    group: "{{host_user}}"
+    mode: '0755'
+
+- name: Ensure Docker Compose file is copied
+  ansible.builtin.copy:
+    src: /root/multi-container-service/docker-compose.yml 
+    dest: /home/{{host_user}}/app/docker-compose.yml
+    owner: "{{host_user}}"
+    mode: '0644'
+        
+- name: Pull and Start containers
+  community.docker.docker_compose_v2:
+    project_src: /home/{{host_user}}/app 
+    state: present
+    pull: 'always'
