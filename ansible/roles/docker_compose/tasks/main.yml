@@ -9,7 +9,7 @@
 
 - name: Ensure Docker Compose file is copied
   ansible.builtin.copy:
-    src: /root/multi-container-service/docker-compose.yml 
+    src: ../docker-compose.yml 
     dest: /home/{{host_user}}/app/docker-compose.yml
     owner: "{{host_user}}"
     mode: '0644'
