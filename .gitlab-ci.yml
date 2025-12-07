@@ -1,0 +1,33 @@
+stages:
+    - deploy
+
+variables:
+        INSTANCE_IP: "15.237.180.113"
+
+deploy-job:
+    stage: deploy
+    image: python:3.11-slim
+    script:
+        - apt-get update && apt-get install -y openssh-client sshpass git wget gnupg lsb-release
+
+        - echo "Install Ansible"
+        - python3 -m pip install --user ansible
+        # Добавляем /root/.local/bin в переменную окружения PATH
+        - export PATH="/root/.local/bin:$PATH"
+        
+
+        - echo "Configuring SSH key..."
+        - eval $(ssh-agent -s)
+        - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - # Добавление ключа в ssh-agent
+
+        - echo "Add host to inventory..."
+        - cd ansible
+        - echo "[webserver]" >> ./inventory.ini
+        - echo "$INSTANCE_IP ansible_user=ubuntu ansible_port=22" >> ./inventory.ini
+        - echo "Running Ansible Playbook..."
+
+        - export ANSIBLE_HOST_KEY_CHECKING=False #говорим ансиблу чтобы убрал фингерпринт
+        - ansible-playbook -i inventory.ini setup.yaml -l webserver   #--tags nginx - для выбора тасков
+  
+    only:
+        - main
